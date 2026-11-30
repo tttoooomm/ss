@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>絲綢之路 ― シルクロード行商人</title>
+<meta name="description" content="長安からコンスタンティノープルまで、40日で稼げるだけ稼ぐ交易ゲーム。8世紀のシルクロードを駱駝で行き来して、安く買って高く売る。">
 <style>
   :root{
     --lapis:#1b2a52;--lapis2:#24396b;--gold:#d8ae4f;--gold2:#f3d98b;--red:#b8321f;--paper:#f4e8cc;--paper2:#fbf4e2;
@@ -61,6 +62,9 @@
   .panel h2 span{font-size:12px;color:var(--ink2);letter-spacing:0}
   .caravan{display:flex;align-items:flex-end;flex-wrap:wrap;gap:0;min-height:50px}
   .camelBuy{width:100%;margin-top:4px}
+  .relays{font-size:11.5px;line-height:1.5;color:var(--ink2);margin-top:4px}
+  .relays:empty{display:none}
+  .relays b{color:var(--lapis)}
   .market{flex:1;min-height:0;display:flex;flex-direction:column}
   .rows{flex:1;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;min-height:0}
   .row{display:grid;grid-template-columns:52px 1fr auto;gap:6px;align-items:center;background:#fffaf0;border-radius:8px;padding:4px 6px;border-left:6px solid}
@@ -96,6 +100,37 @@
   .box button{margin:4px;padding:8px 14px;font-size:14px;border-radius:8px;border:1.5px solid var(--gold);background:linear-gradient(#2c4683,#1b2a52);color:var(--gold2)}
   .box button:hover{background:linear-gradient(#3a5aa3,#24396b)}
   #mart{margin-top:12px}
+  /* ===== タイトル画面 ===== */
+  #title{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;
+    background-color:var(--lapis);background-image:inherit;transition:opacity .7s,transform .7s}
+  #title::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background:radial-gradient(ellipse 70% 45% at 50% 88%,rgba(243,160,70,.75) 0%,rgba(184,50,31,.45) 35%,rgba(27,42,82,0) 75%)}
+  #title.hide{opacity:0;transform:scale(1.04);pointer-events:none}
+  .tscene{position:absolute;left:0;right:0;bottom:0;width:100%;height:32vh;pointer-events:none}
+  .tbox{position:relative;z-index:1;text-align:center;max-width:680px;padding:0 20px;margin-bottom:20vh;animation:rise 1.1s ease-out both}
+  @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+  .tera{color:#c9b27a;letter-spacing:.6em;font-size:13px;margin-left:.6em}
+  .tmain{margin:6px 0 0 .3em;font-size:clamp(50px,9vw,100px);letter-spacing:.3em;line-height:1.1;font-weight:bold;color:var(--gold2);
+    text-shadow:0 3px 0 #0c1530,0 0 28px rgba(216,174,79,.55)}
+  .tsubt{margin:8px 0 0 .35em;font-size:clamp(18px,2.6vw,26px);letter-spacing:.35em;color:#fff3cf}
+  .tdiv{display:flex;align-items:center;gap:12px;margin:14px auto 12px;width:min(420px,80%);color:var(--gold)}
+  .tdiv::before,.tdiv::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--gold))}
+  .tdiv::after{background:linear-gradient(90deg,var(--gold),transparent)}
+  .tlead{margin:0;color:var(--paper);font-size:16px;line-height:1.8;letter-spacing:.04em}
+  .trules{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:18px 0 22px}
+  .trule{text-align:left;padding:9px 12px;border-radius:8px;font-size:12.5px;line-height:1.65;color:var(--paper);
+    background:rgba(12,21,48,.55);border:1px solid rgba(216,174,79,.55)}
+  .trule b{display:block;margin-bottom:3px;font-size:14px;letter-spacing:.12em;color:var(--gold2)}
+  .tstart{font:inherit;cursor:pointer;padding:11px 44px;font-size:19px;letter-spacing:.3em;border-radius:10px;color:var(--gold2);
+    background:linear-gradient(#2c4683,#1b2a52);border:2px solid var(--gold);box-shadow:0 0 0 4px rgba(216,174,79,.15),0 4px 0 #0c1530;
+    animation:glow 2.4s ease-in-out infinite}
+  .tstart:hover{background:linear-gradient(#3a5aa3,#24396b);transform:translateY(-1px)}
+  @keyframes glow{50%{box-shadow:0 0 0 4px rgba(216,174,79,.3),0 0 26px rgba(243,217,139,.55),0 4px 0 #0c1530}}
+  .tbest{margin-top:10px;font-size:12.5px;color:#c9b27a;letter-spacing:.1em;min-height:1em}
+  @media (max-width:700px),(max-height:620px){
+    #title{justify-content:flex-start;overflow:auto;padding:24px 0}
+    .tbox{margin-bottom:28vh}.trules{grid-template-columns:1fr}.tera{letter-spacing:.2em;font-size:11px;margin-left:0}
+  }
   /* 狭い画面ではスクロール可 */
   @media (max-width:860px),(max-height:520px){
     body{overflow:auto}.app{height:auto}.layout{grid-template-columns:1fr}.mapbox{flex:none}
@@ -121,7 +156,9 @@
     </section>
     <aside class="right">
       <div class="panel"><h2>◆ 隊商 <span id="loadtxt"></span></h2><div class="caravan" id="caravan"></div>
-        <button class="btn camelBuy" id="camelBtn">駱駝を買う（100金・荷物+5）</button></div>
+        <button class="btn camelBuy" id="camelBtn">駱駝を買う（100金・荷物+5）</button>
+        <button class="btn camelBuy" id="relayBtn">仲間に荷を託す（リレー輸送・各町1回）</button>
+        <div class="relays" id="relays"></div></div>
       <div class="panel market"><h2 id="mname"></h2><div class="rows" id="cards"></div></div>
       <button class="retire" id="retire">隠居する（ゲーム終了）</button>
     </aside>
@@ -131,6 +168,34 @@
 <div class="modal" id="modal"><div class="box">
   <div class="band"></div><div id="mart"></div><h3 id="mt"></h3><p id="mm"></p><div id="mc"></div>
 </div></div>
+
+<!-- タイトル画面 -->
+<div id="title">
+  <svg class="tscene" viewBox="0 0 1200 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs><radialGradient id="tsun"><stop offset="0" stop-color="#fff1b8"/><stop offset=".6" stop-color="#f6c45a"/><stop offset="1" stop-color="#e98a3a" stop-opacity="0"/></radialGradient></defs>
+    <circle cx="600" cy="150" r="95" fill="url(#tsun)" opacity=".9"/>
+    <path d="M0 165Q160 120 330 150T700 140T1200 150V260H0Z" fill="#6a3a3a" opacity=".55"/>
+    <path d="M0 185Q250 150 520 172T1200 168V260H0Z" fill="#3a2440"/>
+    <path d="M0 214C300 196 900 196 1200 214V260H0Z" fill="#160f24"/>
+    <g id="tcaravan" fill="#160f24"></g>
+  </svg>
+  <div class="tbox">
+    <div class="tera">西暦八世紀 ・ 長安 → コンスタンティノープル</div>
+    <h1 class="tmain">絲綢之路</h1>
+    <div class="tsubt">シルクロード行商人</div>
+    <div class="tdiv">❖</div>
+    <p class="tlead">長安からコンスタンティノープルまで、40日で稼げるだけ稼ぐ交易ゲーム。</p>
+    <div class="trules">
+      <div class="trule"><b>仕入れて、売る</b>絹や茶は東で安く、胡椒や玻璃器は西で安い。産地で仕入れて遠くで売ろう。</div>
+      <div class="trule"><b>駱駝と旅</b>駱駝1頭で荷物5つ。増やせば多く運べるが食費もかさむ。道中には砂嵐や盗賊も。</div>
+      <div class="trule"><b>荷を託す</b>仲間の商人に託せば、町から町へリレーして遠くで売ってくれる。手数料はかかる。</div>
+      <div class="trule"><b>期限は40日</b>40日で旅は終わり、最後の所持金で称号が決まる。積荷は売り切っておこう。</div>
+    </div>
+    <button class="tstart" id="tstart">旅に出る</button>
+    <div class="tbest" id="tbest"></div>
+  </div>
+</div>
+
 
 <script>
 // ================= データ =================
@@ -205,7 +270,7 @@ function days(a,b){ let s=0; for(let i=Math.min(a,b); i<Math.max(a,b); i++) s+=D
 
 // ================= 進行 =================
 function newGame(){
-  S = {gold:300, day:1, loc:0, camels:2, inv:{}, avg:{}, rumors:[], blessed:false, busy:false, over:false};
+  S = {gold:300, day:1, loc:0, camels:2, inv:{}, avg:{}, rumors:[], relays:[], relayUsed:false, blessed:false, busy:false, over:false};
   GOODS.forEach(g => { S.inv[g.id]=0; S.avg[g.id]=0; });
   rollPrices(); drawMap();
   say('長安の西市にて。手元には開元通宝で三百金、駱駝が二頭。<b>産地で安く仕入れ、遠い異国で高く売れ</b>。まずは右の市場で絹を積み、下の行き先ボタンで西へ！');
@@ -260,6 +325,8 @@ function render(){
   $('caravan').innerHTML=cv;
   $('loadtxt').textContent=`荷 ${load()}／${cap()}　駱駝${S.camels}頭`;
   $('camelBtn').disabled = dis || S.gold<100;
+  $('relayBtn').disabled = dis || S.relayUsed || !load();
+  $('relays').innerHTML = S.relays.length ? '託した荷：'+S.relays.map(r=>`<b>${G(r.good).name}${r.qty}</b>→${CITIES[r.to].name}（${r.arrive}日目）`).join('、') : '';
 
   // 市場
   $('mname').innerHTML=`◆ ${CITIES[S.loc].name}の市場`;
@@ -502,6 +569,7 @@ function buyCamel(){
   render();
 }
 $('camelBtn').onclick=buyCamel;
+$('relayBtn').onclick=()=>relay();
 $('retire').onclick=()=>{ if(!S.busy&&!S.over) endGame('隠居'); };
 
 // ================= モーダル（落款） =================
@@ -537,13 +605,14 @@ async function travel(to){
     const next=S.loc+dir, d=DIST[Math.min(S.loc,next)];
     await animate(S.loc,next,500+d*220);
     S.day+=d; addGold(-d*food()); S.loc=next; render();
+    await letters();
     if(S.day>MAX_DAY) break;
-    if(Math.random()<0.33) await event();
+    if(Math.random()<0.33){ await event(); await letters(); }
     if(S.day>MAX_DAY) break;
   }
   S.busy=false;
   if(S.day>MAX_DAY) return endGame('時間切れ');
-  rollPrices();
+  rollPrices(); S.relayUsed=false;
   const c=CITIES[S.loc];
   say(`<b>${c.name}</b>に到着。${c.trivia[rand(0,c.trivia.length-1)]}`
      +(S.day>=MAX_DAY-6?'<br><b>残り日数わずか。積荷は隠居のとき金にならぬゆえ、売り切っておくべし。</b>':''));
@@ -581,6 +650,50 @@ function rumor(){
     ? `「${CITIES[city].name}じゃ今、${g.name}が飛ぶように売れてるらしいぜ」\n（次に訪れれば高値がつくかもしれない）`
     : `「${CITIES[city].name}で${g.name}がだぶついて値崩れしてるってよ」\n（仕入れの好機かもしれない）`);
 }
+// ================= リレー輸送（ソグド商人の仲間に託す） =================
+const RELAY_FEE = 0.15;   // 町を一つ継ぐごとの手数料
+const RELAY_LOSS = 0.05;  // 町を一つ継ぐごとに荷を失う確率
+const RELAY_MAX = 5;      // 一度に託せる荷の数
+const PARTNERS = [['康','サマルカンド'],['安','ブハラ'],['石','タシケント'],['米','マーイムルグ'],['何','クシャーニヤ'],['曹','カブーダン']];
+const relayDays = (a,b) => days(a,b) + Math.abs(a-b);   // 町ごとの受け渡しに1日ずつ
+async function relay(){
+  if(S.busy||S.over||S.relayUsed||!load()) return;
+  const [sei,home]=PARTNERS[rand(0,PARTNERS.length-1)];
+  let good=null, to=null;
+  await modal('託','仲間の商人',`隊商宿で${home}出身のソグド商人、${sei}さんに声をかけられた。\n「荷を${RELAY_MAX}荷までなら、町から町へ仲間に継いで売ってきますよ。手数料は町一つにつき一割五分」\n\n――何を託す？`,
+    [...GOODS.filter(g=>S.inv[g.id]).map(g=>({label:`${g.name}（${Math.min(RELAY_MAX,S.inv[g.id])}荷）`,fn:()=>{good=g.id;}})),{label:'やめておく'}]);
+  if(!good) return;
+  const opts=CITIES.map((c,i)=>i).filter(i=>i!==S.loc&&S.day+relayDays(S.loc,i)<=MAX_DAY);
+  if(!opts.length){ await modal('託','仲間の商人','「今からではどこへ送っても、旅の終わりに間に合いませんな」'); return; }
+  await modal('託','仲間の商人',`${G(good).name}をどこまで運んでもらう？\n（遠いほど高く売れるが、手数料と危険が増える）`,
+    [...opts.map(i=>{ const n=Math.abs(i-S.loc), keep=Math.round(Math.pow(1-RELAY_FEE,n)*100);
+       return {label:`${CITIES[i].name}へ（${S.day+relayDays(S.loc,i)}日目着・取り分${keep}%）`,fn:()=>{to=i;}}; }),{label:'やめておく'}]);
+  if(to===null) return;
+  const qty=Math.min(RELAY_MAX,S.inv[good]);
+  S.relays.push({good,qty,cost:S.avg[good],from:S.loc,to,arrive:S.day+relayDays(S.loc,to),sei});
+  S.inv[good]-=qty; if(!S.inv[good]) S.avg[good]=0;
+  S.relayUsed=true;
+  say(`${sei}さんに<b>${G(good).name}${qty}荷</b>を託した。${CITIES[to].name}で売れたら書簡で知らせてくれるという。<br>ソグド商人は各地の同胞と手紙をやり取りして商売を回していた。敦煌近くでは4世紀のソグド語の手紙の束も見つかっている。`);
+  render();
+}
+async function letters(){
+  const due=S.relays.filter(r=>r.arrive<=S.day);
+  S.relays=S.relays.filter(r=>r.arrive>S.day);
+  for(const r of due){
+    const n=Math.abs(r.to-r.from), g=G(r.good);
+    let lostAt=-1;
+    for(let k=1;k<=n;k++) if(Math.random()<RELAY_LOSS){ lostAt=r.from+(r.to>r.from?k:-k); break; }
+    if(lostAt>=0){
+      await modal('失','書簡',`${r.sei}さんの仲間から書簡が届いた。\n「申し訳ない。${CITIES[lostAt].name}への道で盗賊に遭い、${g.name}${r.qty}荷を失いました」\nリレーにも危険はつきものだ。`);
+      continue;
+    }
+    const unit=Math.round(g.base[r.to]*(0.8+Math.random()*0.4)*0.9*Math.pow(1-RELAY_FEE,n));
+    const pay=unit*r.qty, pr=pay-r.cost*r.qty;
+    addGold(pay); render();
+    if(pr>0) burst($('purse'),Math.min(24,6+Math.floor(pr/60)));
+    await modal('書','書簡',`${CITIES[r.to].name}から書簡が届いた。\n「お預かりの${g.name}${r.qty}荷、${n}つの町を継いで売れました。手数料を引いて${pay}金、お送りします」\n（仕入れ値から ${pr>=0?'+':''}${pr}金）`);
+  }
+}
 async function endGame(reason){
   S.over=true; render();
   const g=S.gold;
@@ -593,6 +706,18 @@ async function endGame(reason){
 }
 
 newGame();
+
+// ================= タイトル画面 =================
+(function(){
+  // 砂丘を西へ歩く隊商（影絵）
+  let cv=''; for(let i=0;i<5;i++) cv+=`<path d="${CAMEL}" transform="translate(${i*58},${174-(i%2)})scale(1.4)"/>`;
+  $('tcaravan').innerHTML=`<g>${cv}<animateTransform attributeName="transform" type="translate" values="1250 0;-380 0" dur="48s" begin="-30s" repeatCount="indefinite"/></g>`;
+  let best=0; try{ best=+localStorage.getItem('silkroad_best')||0; }catch(e){}
+  if(best) $('tbest').textContent=`自己最高　${best}金`;
+  const start=()=>{ const t=$('title'); if(!t||t.classList.contains('hide')) return; t.classList.add('hide'); setTimeout(()=>t.remove(),750); };
+  $('tstart').onclick=start;
+  document.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' ') { if($('title')){ e.preventDefault(); start(); } } });
+})();
 </script>
 </body>
 </html>
