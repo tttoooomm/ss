@@ -3,28 +3,130 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>メニュー</title>
+<title>ゲーム</title>
 <style>
-  .mobile-menu a {
-    display: block;
-    font-size: 20px;
-    padding: 14px 18px;
-    margin-bottom: 12px;
-    background-color: #f8f9fa;
-    color: #0056b3;
-    text-decoration: none;
-    border-radius: 8px;
-    border: 1px solid #dee2e6;
-    font-weight: bold;
-  }
-  .mobile-menu a:active {
-    background-color: #e2e6ea;
-  }
+  :root{--wood:#2b1d14;--wood2:#3d2a1c;--iron:#6f7378;--gold:#c9a45a;--ember:#ff8a2a;--ice:#a8e6e0}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:#eadcc4;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;
+    background:linear-gradient(#050a14 0%,#0b1828 45%,#13202a 75%,#1a1410 100%);overflow-x:hidden}
+  /* 星 */
+  .stars{position:fixed;inset:0;pointer-events:none;
+    background-image:radial-gradient(1.2px 1.2px at 12% 18%,#fff 50%,transparent),radial-gradient(1px 1px at 28% 8%,#cfe 50%,transparent),
+      radial-gradient(1.4px 1.4px at 47% 22%,#fff 50%,transparent),radial-gradient(1px 1px at 66% 12%,#fff 50%,transparent),
+      radial-gradient(1.2px 1.2px at 82% 26%,#dff 50%,transparent),radial-gradient(1px 1px at 92% 6%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 6% 40%,#fff 50%,transparent),radial-gradient(1.3px 1.3px at 38% 36%,#fff 50%,transparent),
+      radial-gradient(1px 1px at 74% 40%,#cfe 50%,transparent),radial-gradient(1px 1px at 56% 4%,#fff 50%,transparent);
+    animation:twinkle 4s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.55}to{opacity:1}}
+  /* オーロラ */
+  .aurora{position:fixed;left:-20%;right:-20%;top:-10%;height:60vh;pointer-events:none;filter:blur(40px);opacity:.55;mix-blend-mode:screen}
+  .aurora span{position:absolute;border-radius:50%;animation:wave 14s ease-in-out infinite alternate}
+  .aurora span:nth-child(1){left:5%;top:10%;width:55%;height:35%;background:#2fe3a0;transform:rotate(-8deg)}
+  .aurora span:nth-child(2){left:35%;top:20%;width:50%;height:28%;background:#3ab8e8;animation-delay:-5s}
+  .aurora span:nth-child(3){left:60%;top:5%;width:40%;height:30%;background:#8a5cf0;opacity:.7;animation-delay:-9s}
+  @keyframes wave{0%{transform:translateX(-6%) skewX(-10deg) scaleY(.8)}100%{transform:translateX(8%) skewX(12deg) scaleY(1.15)}}
+  /* 山並み（フィヨルド） */
+  .mountains{position:fixed;left:0;bottom:0;width:100%;height:34vh;pointer-events:none}
+  /* 火の粉 */
+  .ember{position:fixed;bottom:-10px;width:4px;height:4px;border-radius:50%;background:var(--ember);box-shadow:0 0 8px 2px rgba(255,138,42,.8);pointer-events:none;animation:rise linear forwards}
+  @keyframes rise{to{transform:translate(var(--dx),-80vh);opacity:0}}
+
+  main{position:relative;z-index:2;max-width:880px;margin:0 auto;padding:48px 20px 80px;text-align:center}
+  .runes{display:block;margin:0 auto;width:min(420px,90%);height:auto;opacity:.85}
+  h1{margin:10px 0 34px;font-size:clamp(28px,5vw,40px);letter-spacing:.35em;text-indent:.35em;color:#f3e2bd;
+    text-shadow:0 0 18px rgba(168,230,224,.45),0 3px 0 #000}
+  .sub{margin:0 0 34px;color:#b9c9c6;letter-spacing:.2em;font-size:14px}
+  .halls{display:grid;grid-template-columns:minmax(0,360px);justify-content:center;gap:26px}
+
+  /* ゲームカード（木の盾板＋鉄鋲） */
+  .card{position:relative;display:block;text-decoration:none;color:inherit;padding:26px 22px 22px;border-radius:14px;
+    background:
+      repeating-linear-gradient(90deg,rgba(0,0,0,.18) 0 2px,transparent 2px 46px),
+      repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 5px),
+      linear-gradient(160deg,var(--wood2),var(--wood));
+    border:3px solid #4a4d52;box-shadow:0 0 0 2px #1a120c,inset 0 0 30px rgba(0,0,0,.6),0 14px 30px rgba(0,0,0,.6);
+    transition:transform .25s,box-shadow .25s}
+  .card::before,.card::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#d9dde2,#6f7378 60%,#2c2e31);top:10px}
+  .card::before{left:10px}.card::after{right:10px}
+  .rivets::before,.rivets::after{content:"";position:absolute;width:10px;height:10px;border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,#d9dde2,#6f7378 60%,#2c2e31);bottom:10px}
+  .rivets::before{left:10px}.rivets::after{right:10px}
+  a.card:hover{transform:translateY(-6px) rotate(-.4deg);box-shadow:0 0 0 2px #1a120c,inset 0 0 30px rgba(0,0,0,.5),0 0 34px rgba(255,138,42,.45),0 18px 34px rgba(0,0,0,.6)}
+  a.card:active{transform:translateY(-2px)}
+  .emblem{width:110px;height:110px;margin:0 auto 10px;display:block;filter:drop-shadow(0 4px 6px rgba(0,0,0,.6))}
+  .card h2{margin:4px 0 6px;font-size:24px;letter-spacing:.12em;color:#f3e2bd}
+  .card .tag{display:inline-block;font-size:12px;letter-spacing:.1em;padding:2px 10px;border:1px solid var(--gold);color:var(--gold);border-radius:3px;margin-bottom:10px}
+  .card p{margin:0 0 16px;font-size:14px;line-height:1.8;color:#d7c8ad}
+  .go{display:inline-block;padding:10px 26px;font-size:17px;font-weight:bold;letter-spacing:.15em;border-radius:6px;
+    color:#2b1d14;background:linear-gradient(#f0cf7e,#b8893a);border:2px solid #7a5a22;box-shadow:0 3px 0 #4a3412}
+  a.card:hover .go{background:linear-gradient(#ffe39a,#d29c3e)}
+  .card.soon{filter:saturate(.6);cursor:default}
+  .card.soon .go{background:linear-gradient(#5a5d62,#3c3f44);color:#c9cdd2;border-color:#2c2e31;box-shadow:0 3px 0 #1a1b1d}
+  .seal{position:absolute;top:18px;right:-8px;transform:rotate(12deg);padding:4px 12px;font-size:13px;font-weight:bold;letter-spacing:.1em;
+    color:#ffd9a8;background:#8e2a16;border:2px solid #c9a45a;box-shadow:0 3px 8px rgba(0,0,0,.5)}
+  footer{margin-top:44px;font-size:12px;color:#8a9a98;letter-spacing:.1em}
 </style>
 </head>
 <body>
-<div class="mobile-menu">
-  <a href="game.html">ゲーム</a>
-</div>
+<div class="stars"></div>
+<div class="aurora"><span></span><span></span><span></span></div>
+<svg class="mountains" viewBox="0 0 1200 300" preserveAspectRatio="none">
+  <path d="M0 300V170L90 110L160 150L260 60L340 130L420 90L520 160L600 80L700 140L790 70L880 130L980 90L1080 150L1200 100V300Z" fill="#0f1a22"/>
+  <path d="M260 60L235 92L262 80L285 96ZM600 80L578 108L602 98L622 112ZM790 70L768 100L792 88L812 102Z" fill="#c9d8e0" opacity=".55"/>
+  <path d="M0 300V230L120 190L230 225L360 180L470 220L600 190L730 230L860 185L990 220L1100 195L1200 215V300Z" fill="#0a1117"/>
+  <path d="M0 300V265Q300 245 600 262T1200 258V300Z" fill="#06090d"/>
+</svg>
+
+<main>
+  <!-- ルーン文字の装飾帯 -->
+  <svg class="runes" viewBox="0 0 420 40" aria-hidden="true">
+    <g fill="none" stroke="#a8e6e0" stroke-width="2.4" stroke-linecap="round">
+      <path d="M10 20H70M350 20H410" stroke="#c9a45a"/>
+      <path d="M95 6V34M95 12L107 6M95 20L107 14"/>          <!-- ᚠ -->
+      <path d="M125 6V34M125 6L137 13L125 20L137 34"/>       <!-- ᚱ -->
+      <path d="M160 6V34M150 15L160 6L170 15"/>              <!-- ᛏ -->
+      <path d="M196 6V34M186 6L196 18L206 6"/>               <!-- ᛉ -->
+      <path d="M223 6L233 16L243 6M223 6V34M243 6V34"/>      <!-- ᛗ 風 -->
+      <path d="M262 34L272 22L262 12L272 4L282 12L272 22L282 34"/> <!-- ᛟ -->
+      <path d="M302 6V34M302 6L314 13L302 20"/>              <!-- ᚦ -->
+      <path d="M332 6L322 34M332 6L342 34"/>                 <!-- ᚨ 風 -->
+    </g>
+    <circle cx="80" cy="20" r="3" fill="#c9a45a"/><circle cx="340" cy="20" r="3" fill="#c9a45a"/>
+  </svg>
+  <h1>GAMES</h1>
+
+  <div class="halls">
+    <!-- シルクロード -->
+    <a class="card" href="game.html">
+      <span class="rivets"></span>
+      <svg class="emblem" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#1b2a52" stroke="#c9a45a" stroke-width="4"/>
+        <circle cx="60" cy="60" r="47" fill="none" stroke="#c9a45a" stroke-width="1.2" stroke-dasharray="3 4"/>
+        <path d="M22 78Q60 62 98 78" fill="none" stroke="#d8ae4f" stroke-width="2"/>
+        <path transform="translate(30,40) scale(1.6)" d="M1 9L4 5.5L7 5.5L8 7.5Q10 12 13 13.5Q15 5.5 19 11.5L20.5 12Q23 4.5 27 11.5L33 12.5Q36.5 13.5 35.5 19L36.5 22L35.3 22L34.3 20.5L34 29L32.2 29L31.5 21L29.2 21L29 29L27.2 29L26.5 20L16.5 20L15.8 29L14 29L13.3 21L11.4 21L11 29L9.2 29L9.6 18Q9 13.5 6.5 11.2L3.5 11.2L1 10.5Z" fill="#f3d98b"/>
+        <circle cx="88" cy="32" r="7" fill="#f3d98b"/>
+      </svg>
+            <h2>シルクロード行商人</h2>
+      <p>交易ゲーム・約5分</p>
+      <span class="go">プレイ</span>
+    </a>
+
+  </div>
+
+</main>
+
+<script>
+  // たいまつの火の粉
+  function ember(){
+    const e=document.createElement('div'); e.className='ember';
+    e.style.left=Math.random()*100+'vw';
+    e.style.setProperty('--dx',(Math.random()*120-60)+'px');
+    const s=2+Math.random()*3; e.style.width=e.style.height=s+'px';
+    e.style.animationDuration=(5+Math.random()*5)+'s';
+    document.body.appendChild(e); setTimeout(()=>e.remove(),10500);
+  }
+  setInterval(ember,450);
+</script>
 </body>
 </html>
