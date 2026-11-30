@@ -36,7 +36,7 @@
   h1{margin:10px 0 34px;font-size:clamp(28px,5vw,40px);letter-spacing:.35em;text-indent:.35em;color:#f3e2bd;
     text-shadow:0 0 18px rgba(168,230,224,.45),0 3px 0 #000}
   .sub{margin:0 0 34px;color:#b9c9c6;letter-spacing:.2em;font-size:14px}
-  .halls{display:grid;grid-template-columns:minmax(0,360px);justify-content:center;gap:26px}
+  .halls{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,340px));justify-content:center;gap:26px}
 
   /* ゲームカード（木の盾板＋鉄鋲） */
   .card{position:relative;display:block;text-decoration:none;color:inherit;padding:26px 22px 22px;border-radius:14px;
@@ -107,8 +107,26 @@
         <path transform="translate(30,40) scale(1.6)" d="M1 9L4 5.5L7 5.5L8 7.5Q10 12 13 13.5Q15 5.5 19 11.5L20.5 12Q23 4.5 27 11.5L33 12.5Q36.5 13.5 35.5 19L36.5 22L35.3 22L34.3 20.5L34 29L32.2 29L31.5 21L29.2 21L29 29L27.2 29L26.5 20L16.5 20L15.8 29L14 29L13.3 21L11.4 21L11 29L9.2 29L9.6 18Q9 13.5 6.5 11.2L3.5 11.2L1 10.5Z" fill="#f3d98b"/>
         <circle cx="88" cy="32" r="7" fill="#f3d98b"/>
       </svg>
-            <h2>シルクロード行商人</h2>
+      <h2>シルクロード行商人</h2>
       <p>交易ゲーム・約5分</p>
+      <span class="go">プレイ</span>
+    </a>
+
+    <!-- オーログ -->
+    <a class="card" href="orlog.html">
+      <span class="rivets"></span>
+      <svg class="emblem" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="56" fill="#5a2418" stroke="#8a8e94" stroke-width="5"/>
+        <path d="M60 4V116M4 60H116" stroke="#3e180f" stroke-width="10"/>
+        <circle cx="60" cy="60" r="56" fill="none" stroke="#c9a45a" stroke-width="1.5"/>
+        <circle cx="60" cy="60" r="15" fill="#9aa0a6" stroke="#4a4d52" stroke-width="3"/>
+        <g transform="translate(30,30) rotate(-12)"><rect width="30" height="30" rx="5" fill="#efe2c6" stroke="#2b1d14" stroke-width="2"/>
+          <path d="M9 23L20 8M15 7Q22 3 25 8Q23 14 19 16Q19 11 15 9Z" stroke="#3b2414" stroke-width="2.4" fill="#3b2414" stroke-linecap="round"/></g>
+        <g transform="translate(64,58) rotate(10)"><rect width="30" height="30" rx="5" fill="#2c2723" stroke="#c9a45a" stroke-width="2"/>
+          <circle cx="15" cy="15" r="8" fill="#eadcc2"/><circle cx="15" cy="15" r="3" fill="#2c2723"/></g>
+      </svg>
+      <h2>オーログ</h2>
+      <p>ダイス対戦・3回勝負</p>
       <span class="go">プレイ</span>
     </a>
 
