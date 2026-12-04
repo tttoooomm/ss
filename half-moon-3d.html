@@ -214,6 +214,30 @@ body.touch .fab{display:flex}
 .mclose{position:absolute;right:-8px;top:-12px;width:34px;height:34px;padding:0;border-radius:50%;border:none;background:transparent;font-size:18px;color:var(--dim)}
 #modal .panel:has(.menu){max-width:340px}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* ===== PC：画面の高さに全部収める ===== */
+@media (min-width:701px){
+  #app{height:100vh;height:100dvh;padding:10px 14px 12px;gap:6px}
+  #scene{flex:1 1 0;height:auto;min-height:260px}
+  .handrow{flex:none}.legend{flex:none;margin-top:0}
+}
+@media (min-width:701px) and (max-height:860px){
+  h1 small{display:none}
+  .score .big{font-size:24px}.score{padding:4px 12px}
+  .legend{display:none}
+  .card{width:74px;height:100px}.card .orb{width:50px!important;height:50px!important}.card .orb svg{width:50px;height:50px}
+  .handbox{gap:10px}
+}
+/* ===== 回せるよヒント ===== */
+#rotHint{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:2;pointer-events:none;
+  display:flex;align-items:center;gap:8px;padding:7px 16px;border-radius:999px;white-space:nowrap;
+  background:rgba(15,18,50,.78);border:1px solid rgba(245,201,106,.55);color:var(--gold2);font-size:13px;
+  box-shadow:0 0 18px rgba(245,201,106,.25);transition:opacity .6s,transform .6s;animation:rotNudge 2.4s ease-in-out infinite}
+#rotHint .ic{display:inline-block;font-size:18px;animation:rotSpin 2.4s ease-in-out infinite}
+#rotHint small{color:var(--dim);font-size:11px}
+#rotHint.gone{opacity:0;transform:translate(-50%,10px);animation:none}
+@keyframes rotSpin{0%,100%{transform:rotate(-35deg)}50%{transform:rotate(35deg)}}
+@keyframes rotNudge{0%,100%{margin-left:-6px}50%{margin-left:6px}}
+@media (max-width:700px){#rotHint{font-size:12px;bottom:10px;padding:6px 12px}body.touch #rotHint{left:12px;transform:none}body.touch #rotHint.gone{transform:translateY(10px)}#rotHint small{display:none}}
 #skyMoon{z-index:0}
 </style>
 </head>
@@ -243,6 +267,7 @@ body.touch .fab{display:flex}
     <div id="skyMoon"></div>
     <button id="fabGyro" class="fab" aria-label="傾き視点">🧭</button>
     <canvas id="cv"></canvas>
+    <div id="rotHint"><span class="ic">⟲</span><span id="rotTxt"></span></div>
   </div>
   <div id="log"></div>
   <div class="handrow">
@@ -389,9 +414,9 @@ function orb(i,size){return `<div class="orb" style="width:${size}px;height:${si
 /* ========== カメラ ========== */
 const DEF={rx:54,rz:-20};
 const cam={rx:DEF.rx,rz:DEF.rz,zoom:1,fit:1};
-let camAnim=null,camTweening=false;
+let camAnim=null,camTweening=false,camTo=null;
 function tweenCam(to,ms=1100){
-  const from={...cam},t0=performance.now();
+  const from={...cam},t0=performance.now();camTo=to;
   cancelAnimationFrame(camAnim);camTweening=true;
   (function step(t){
     let k=Math.min(1,(t-t0)/ms);k=1-Math.pow(1-k,3);
@@ -400,8 +425,20 @@ function tweenCam(to,ms=1100){
   })(t0);
 }
 function computeFit(){
-  if(!G)return 1;const sc=$('scene'),B=G.board;
-  return Math.min(1.25,sc.clientWidth*0.54/Math.max(B.W,B.H*0.9),sc.clientHeight*0.8/B.H);
+  if(!G||!G.board.outline)return 1;
+  const sc=$('scene'),W=sc.clientWidth,H=sc.clientHeight;if(!W||!H)return 1;
+  const B=G.board,save=VC,a=DEF.rz*Math.PI/180,b=DEF.rx*Math.PI/180;
+  const pts=[];B.outline.forEach(([x,y])=>{pts.push([x,y,0],[x,y,-34]);});
+  B.nodes.forEach(nd=>pts.push([nd.x,nd.y,120]));          // 浮いている月の高さも含める
+  const fits=z=>{
+    VC={ca:Math.cos(a),sa:Math.sin(a),cb:Math.cos(b),sb:Math.sin(b),z,ox:W/2,oy:H*0.46+DEF.rx*0.1,bx:B.W/2,by:B.H/2};
+    let ok=true;for(const [x,y,h] of pts){const p=proj(x,y,h);
+      if(p.x<W*0.04||p.x>W*0.96||p.y<H*0.05||p.y>H-46){ok=false;break;}}   // 下はヒント帯ぶん空ける
+    return ok;
+  };
+  let lo=0.15,hi=1.25;
+  if(fits(hi))lo=hi;else for(let k=0;k<18;k++){const m=(lo+hi)/2;if(fits(m))lo=m;else hi=m;}
+  VC=save;return lo;
 }
 
 /* ========== ゲーム状態 ========== */
@@ -460,7 +497,8 @@ function resizeCv(){
   const r=$('scene').getBoundingClientRect();DPR=Math.min(2,window.devicePixelRatio||1);
   VW=r.width;VH=r.height;cv.width=Math.round(VW*DPR);cv.height=Math.round(VH*DPR);
 }
-function applyCam(){}            // 毎フレーム描画するので何もしない
+function applyCam(){}
+function refit(f){const k=f/cam.fit;cam.zoom*=k;if(camTweening&&camTo&&camTo.zoom!=null)camTo.zoom*=k;cam.fit=f;}            // 毎フレーム描画するので何もしない
 function setupView(){
   const a=cam.rz*Math.PI/180,b=cam.rx*Math.PI/180;
   VC={ca:Math.cos(a),sa:Math.sin(a),cb:Math.cos(b),sb:Math.sin(b),z:cam.zoom,
@@ -661,7 +699,7 @@ function pickNode(clientX,clientY,mode){
 }
 function popup(v,text,who,delay=0){pops.push({v,text,who,t0:performance.now()+delay});}
 resizeCv();
-if(window.ResizeObserver)new ResizeObserver(()=>{resizeCv();if(G){const f=computeFit();cam.zoom*=f/cam.fit;cam.fit=f;}}).observe($('scene'));
+if(window.ResizeObserver)new ResizeObserver(()=>{resizeCv();if(G){const f=computeFit();refit(f);}}).observe($('scene'));
 requestAnimationFrame(frame);
 
 /* ========== 音 ========== */
@@ -817,7 +855,7 @@ scene.addEventListener('pointermove',e=>{
   if(drag.pinch&&ptrs.size===2){const [a,b]=[...ptrs.values()];cam.zoom=Math.max(cam.fit*.5,Math.min(cam.fit*2.2,drag.pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/drag.pinch.d));dragged=true;applyCam();return;}
   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&Math.hypot(dx,dy)>6){clearTimeout(pressTimer);drag.moved=true;dragged=true;cancelAnimationFrame(camAnim);scene.classList.add('dragging');try{scene.setPointerCapture(e.pointerId);}catch(_){}}
-  if(drag.moved){cam.rz=drag.rz-dx*0.35;cam.rx=Math.max(0,Math.min(78,drag.rx-dy*0.3));applyCam();}
+  if(drag.moved){hideRotHint();cam.rz=drag.rz-dx*0.35;cam.rx=Math.max(0,Math.min(78,drag.rx-dy*0.3));applyCam();}
 });
 function endDrag(e){ptrs.delete(e.pointerId);clearTimeout(pressTimer);if(ptrs.size===0){if(drag&&drag.moved)gyroBase=null;drag=null;scene.classList.remove('dragging');}}
 scene.addEventListener('pointerup',endDrag);scene.addEventListener('pointercancel',endDrag);
@@ -841,13 +879,14 @@ $('btnLevels').onclick=showLevels;
 $('btnRestart').onclick=()=>{if(!G.busy||G.turn===0)startLevel(G.li);};
 document.addEventListener('keydown',e=>{
   if(!G)return;
+  if(e.key.startsWith('Arrow'))hideRotHint();
   if(e.key==='ArrowLeft'){cam.rz+=8;applyCam();}
   if(e.key==='ArrowRight'){cam.rz-=8;applyCam();}
   if(e.key==='ArrowUp'){cam.rx=Math.min(78,cam.rx+5);applyCam();}
   if(e.key==='ArrowDown'){cam.rx=Math.max(0,cam.rx-5);applyCam();}
   if(G.turn===0&&!G.busy&&['1','2','3'].includes(e.key)){G.sel=+e.key-1;render();}
 });
-addEventListener('resize',()=>{if(!G)return;const f=computeFit();cam.zoom*=f/cam.fit;cam.fit=f;applyCam();});
+addEventListener('resize',()=>{if(!G)return;const f=computeFit();refit(f);applyCam();});
 
 /* ========== スマホ機能 ========== */
 const isTouch=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
@@ -1002,6 +1041,10 @@ $('btnMenu').onclick=showMenu;
 $('fabGyro').onclick=e=>{e.stopPropagation();toggleGyro();};
 $('fabGyro').addEventListener('pointerdown',e=>e.stopPropagation());
 if(isTouch)document.body.classList.add('touch');
+$('rotTxt').innerHTML=isTouch?'指でなぞると台を回せる・2本指で拡大'
+  :'ドラッグで台を回せる <small>（ホイールで拡大・←→キーでもOK）</small>';
+let rotHintDone=false;
+function hideRotHint(){if(rotHintDone)return;rotHintDone=true;$('rotHint').classList.add('gone');}
 
 /* ========== 凡例・星空 ========== */
 $('legend').innerHTML=PH.map((p,i)=>`<div class="ph">${moonIcon(i,30)}<span>${p.n}</span></div>`).join('<span class="arr">→</span>')+'<span class="arr">↺</span>';
